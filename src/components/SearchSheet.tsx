@@ -2,13 +2,14 @@ import { useState } from 'react'
 import { type LookupResult, saveDraft, searchProducts, searchSaved } from '../api'
 import { basicFoodToProduct, basicProductId, loadBasicFoods } from '../basicFoods'
 import { db, saveProduct } from '../db'
+import { NEUTRAL_ICON } from '../foodIcons'
 import { searchBasicFoods } from '../foodSearch'
 import { getLanguage, num, t } from '../i18n'
 import type { BasicFood } from '../nevo'
 import type { Product, ProductDraft } from '../types'
 import { measureOf } from '../units'
 import Button from './Button'
-import Icon from './Icon'
+import { FoodPic, Pic } from './FoodPic'
 import Sheet from './Sheet'
 
 interface Props {
@@ -77,6 +78,7 @@ export default function SearchSheet({ onClose, onResult }: Props) {
             key={food.code}
             name={getLanguage() === 'nl' ? food.nl : food.en}
             detail={<span className="tag">{t('basic.tag')}</span>}
+            pic={<Pic icon={food.icon} />}
             kcal={food.kcal}
             measure={food.liquid ? 'ml' : 'g'}
             onClick={() => pickBasic(food)}
@@ -90,7 +92,7 @@ export default function SearchSheet({ onClose, onResult }: Props) {
             key={p.id}
             name={p.name}
             detail={p.brand ?? (p.source === 'mealprep' ? t('picker.mealPrep') : t('search.noBrand'))}
-            imageUrl={p.imageUrl}
+            pic={<FoodPic product={p} name={p.name} />}
             kcal={p.kcal}
             measure={measureOf(p)}
             onClick={() => onResult({ status: 'found', product: p })}
@@ -105,7 +107,7 @@ export default function SearchSheet({ onClose, onResult }: Props) {
             key={draft.id}
             name={draft.name ?? ''}
             detail={draft.brand ?? t('search.noBrand')}
-            imageUrl={draft.imageUrl}
+            pic={<Pic photo={draft.imageUrl} icon={draft.icon ?? NEUTRAL_ICON} />}
             kcal={draft.kcal}
             measure={measureOf(draft)}
             onClick={async () => onResult(await saveDraft(draft))}
@@ -125,22 +127,16 @@ export default function SearchSheet({ onClose, onResult }: Props) {
 interface RowProps {
   name: string
   detail: React.ReactNode
-  imageUrl?: string
+  pic: React.ReactNode
   kcal?: number
   measure: 'g' | 'ml'
   onClick: () => void
 }
 
-function ResultRow({ name, detail, imageUrl, kcal, measure, onClick }: RowProps) {
+function ResultRow({ name, detail, pic, kcal, measure, onClick }: RowProps) {
   return (
     <button className="row plain" onClick={onClick}>
-      {imageUrl ? (
-        <img className="thumb" src={imageUrl} alt="" loading="lazy" />
-      ) : (
-        <div className="thumb placeholder">
-          <Icon name="food" />
-        </div>
-      )}
+      {pic}
       <div className="row-main">
         <div className="row-title">{name}</div>
         <div className="muted">{detail}</div>

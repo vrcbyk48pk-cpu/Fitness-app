@@ -8,7 +8,7 @@ import { formatDay, nutrientsFor } from '../utils'
 import AmountPicker from './AmountPicker'
 import Button from './Button'
 import ExtrasLine from './ExtrasLine'
-import Icon from './Icon'
+import { FoodPic } from './FoodPic'
 import MacroTiles from './MacroTiles'
 import MealPicker from './MealPicker'
 import Sheet from './Sheet'
@@ -42,13 +42,7 @@ export default function ProductSheet({ product, date, meal: initialMeal, onClose
   return (
     <Sheet title={t('add.title')} onClose={onClose}>
       <div className="product-head">
-        {product.imageUrl ? (
-          <img className="thumb large" src={product.imageUrl} alt="" />
-        ) : (
-          <div className="thumb large placeholder">
-            <Icon name={product.source === 'mealprep' ? 'pot' : 'food'} size={30} />
-          </div>
-        )}
+        <FoodPic product={product} name={product.name} size="large" />
         <div className="row-main">
           <div className="product-name">{product.name}</div>
           {product.brand && <div className="muted">{product.brand}</div>}

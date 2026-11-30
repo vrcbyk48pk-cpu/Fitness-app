@@ -33,9 +33,9 @@ const product = (extra: Partial<Product> = {}): Product => ({
   ...extra,
 })
 
-const egg: BasicFood = { code: 84, nl: 'Ei kippen- gekookt gem', en: 'Egg whole chicken av boiled', synonyms: '', kcal: 131, protein: 12.5, carbs: 0.3, fat: 9.3, fibre: 0, sugar: 0.3, salt: 0.35, liquid: false }
-const milk: BasicFood = { code: 286, nl: 'Melk halfvolle', en: 'Milk semi-skimmed', synonyms: '', kcal: 46, protein: 3.5, carbs: 4.7, fat: 1.5, liquid: true }
-const rice: BasicFood = { code: 5, nl: 'Rijst witte rauw', en: 'Rice white raw', synonyms: '', kcal: 352, protein: 7, carbs: 78, fat: 1, liquid: false }
+const egg: BasicFood = { code: 84, nl: 'Ei kippen- gekookt gem', en: 'Egg whole chicken av boiled', synonyms: '', kcal: 131, protein: 12.5, carbs: 0.3, fat: 9.3, fibre: 0, sugar: 0.3, salt: 0.35, liquid: false, icon: 'egg' }
+const milk: BasicFood = { code: 286, nl: 'Melk halfvolle', en: 'Milk semi-skimmed', synonyms: '', kcal: 46, protein: 3.5, carbs: 4.7, fat: 1.5, liquid: true, icon: 'glass_of_milk' }
+const rice: BasicFood = { code: 5, nl: 'Rijst witte rauw', en: 'Rice white raw', synonyms: '', kcal: 352, protein: 7, carbs: 78, fat: 1, liquid: false, icon: 'cooked_rice' }
 
 describe('servings and pieces', () => {
   it('converts a number of servings or pieces to grams', () => {

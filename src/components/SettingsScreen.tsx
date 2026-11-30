@@ -265,6 +265,8 @@ export default function SettingsScreen({ appearance, onAppearance, onEditProfile
         <p className="muted">{t('about.text')}</p>
         <p>{t('about.nevo')}</p>
         <p>{t('about.off')}</p>
+        <p>{t('about.icons')}</p>
+        <p>{t('about.photos')}</p>
       </section>
 
       {pending && (

@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { readFileSync } from 'node:fs'
 import { parseNevo } from './src/nevo.ts'
+import { nevoIcon } from './src/foodIcons.ts'
 
 // Converts the NEVO food table (data/nevo) into a compact module of the app, at build time.
 // The app imports it as 'virtual:nevo'; it becomes a separate file that is loaded on the first search.
@@ -15,7 +16,7 @@ function nevo(): Plugin {
       if (source !== '\0' + id) return undefined
       const foods = readFileSync('data/nevo/NEVO2025_v9.0.csv', 'utf8')
       const legend = readFileSync('data/nevo/NEVO2025_v9.0_Nutrienten_Nutrients.csv', 'utf8')
-      return `export default ${JSON.stringify(parseNevo(foods, legend))}`
+      return `export default ${JSON.stringify(parseNevo(foods, legend, nevoIcon))}`
     },
   }
 }
@@ -49,7 +50,7 @@ export default defineConfig({
       workbox: {
         // Pre-cache the app itself so it opens offline.
         // woff2 = the fonts of all six themes, so switching theme also works offline.
-        globPatterns: ['**/*.{js,css,html,png,svg,woff2}'],
+        globPatterns: ['**/*.{js,css,html,png,svg,webp,woff2}'],
         // ...except the label reader (about 4 MB). It is only fetched on the first label scan.
         globIgnores: ['tesseract/**'],
         // Keep product photos from Open Food Facts so they also show offline.
@@ -66,7 +67,8 @@ export default defineConfig({
             handler: 'CacheFirst',
             options: {
               cacheName: 'product-images',
-              expiration: { maxEntries: 500 },
+              // Product photos you have seen stay available offline.
+              expiration: { maxEntries: 1500, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
           },

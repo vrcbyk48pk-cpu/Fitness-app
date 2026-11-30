@@ -178,6 +178,26 @@ and several (the files then have `some.key.one` and `some.key.other`). Numbers g
 The tests check that both files have the same keys and placeholders, that every key the code
 uses exists, and that no key is left unused.
 
+## Food pictures
+
+Every food in the app has a picture, in search results, on the product sheet, in Today, Recent,
+Favourites, saved meals and meal preps (`src/components/FoodPic.tsx`).
+
+- **Packaged products** show their front photo from Open Food Facts: the small photo in lists
+  (loaded only when it scrolls into view) and the larger one on the product sheet. Photos you have
+  seen are kept by the service worker, so they also show offline.
+- **Basic foods** and foods without a photo show a food icon from
+  [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (MIT licence). About 110 icons
+  are bundled in `public/food-icons` (3D as small WebP files, Flat as SVG) and work offline.
+  The Pixel arcade theme uses the Flat style, every other theme the 3D style.
+- `src/foodIcons.ts` picks the icon: keywords in the English or Dutch name first, then the
+  NEVO food group (or the Open Food Facts category), then a neutral plate. Every NEVO food is
+  given its icon when the app is built; a test checks that each one gets a bundled icon.
+- Meal preps and saved meals show a small cluster of their first three foods.
+
+Credits are in Settings → About: food icons by Microsoft Fluent Emoji (MIT licence), product
+photos by Open Food Facts contributors (CC BY-SA).
+
 ## How the calorie suggestion works
 
 `src/calculator.ts` does this, in order:

@@ -12,6 +12,7 @@ import ExtrasLine from './ExtrasLine'
 import MacroTiles from './MacroTiles'
 import ProductPicker from './ProductPicker'
 import { t, num, inputNumber } from '../i18n'
+import { FoodPic } from './FoodPic'
 
 interface Props {
   prep: MealPrep | null // the meal prep to edit, or null for a new one
@@ -119,6 +120,7 @@ export default function MealPrepEditor({ prep, onDone }: Props) {
       {ingredients.length === 0 && <p className="empty">{t('prep.emptyIngredients')}</p>}
       {ingredients.map((ingredient, i) => (
         <div className="row surface" key={i}>
+          <FoodPic productId={ingredient.productId} name={ingredient.name} />
           {/* Tap an ingredient to change its amount. */}
           <button
             className="row-main"

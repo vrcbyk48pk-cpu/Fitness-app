@@ -77,6 +77,7 @@ export function basicFoodToProduct(food: BasicFood, language: 'en' | 'nl', exist
     fibre: food.fibre,
     sugar: food.sugar,
     salt: food.salt,
+    icon: food.icon || undefined,
     unit: food.liquid ? 'ml' : undefined,
     serving,
     source: 'nevo',

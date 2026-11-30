@@ -388,6 +388,8 @@
   "about.text": "Basic foods such as eggs, vegetables and rice come from the Dutch food composition table NEVO. Packaged products come from Open Food Facts.",
   "about.nevo": "Based on data from NEVO online version 2025/9.0, RIVM, Bilthoven",
   "about.off": "Product data from Open Food Facts (openfoodfacts.org), available under the Open Database License.",
+  "about.icons": "Food icons: Microsoft Fluent Emoji (MIT licence)",
+  "about.photos": "Product photos: Open Food Facts contributors (CC BY-SA)",
   "search.offCredit": "Product data: Open Food Facts",
   "manual.measuredIn": "Measured in",
   "goal.bulk": "Gain weight (bulk)",

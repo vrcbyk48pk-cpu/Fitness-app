@@ -27,7 +27,7 @@ describe('NEVO parsing', () => {
       [SAMPLE_HEADER, 'NEVO 2025|Eieren|Eggs|84|Ei kippen- gekookt gem|Egg whole chicken av boiled|Kippeneieren gekookt|per 100g|131|12,5|9,3|0,3|0,3|0|140'].join('\r\n'),
       SAMPLE_LEGEND,
     )
-    expect(rows).toEqual([[84, 'Ei kippen- gekookt gem', 'Egg whole chicken av boiled', 'Kippeneieren gekookt', 131, 12.5, 0.3, 9.3, 0, 0.3, 0.35, 0]])
+    expect(rows).toEqual([[84, 'Ei kippen- gekookt gem', 'Egg whole chicken av boiled', 'Kippeneieren gekookt', 131, 12.5, 0.3, 9.3, 0, 0.3, 0.35, 0, '']])
   })
 
   it('turns decimal commas into numbers and empty cells into null', () => {

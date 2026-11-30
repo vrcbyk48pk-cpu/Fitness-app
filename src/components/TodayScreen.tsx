@@ -13,6 +13,7 @@ import EntrySheet from './EntrySheet'
 import MacroBar from './MacroBar'
 import { SaveMealSheet } from './SavedMeals'
 import { t, tn, num } from '../i18n'
+import { FoodPic } from './FoodPic'
 
 interface Props {
   date: string
@@ -163,6 +164,7 @@ function MealSection({ meal, date, entries, onAdd, onEdit, onSave, onToast }: Se
 
       {entries.map((entry) => (
         <button className="row surface" key={entry.id} onClick={() => onEdit(entry)}>
+          <FoodPic productId={entry.productId} name={entry.name} />
           <div className="row-main">
             <div className="row-title">{entry.name}</div>
             <div className="muted">

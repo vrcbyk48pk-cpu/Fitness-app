@@ -20,7 +20,7 @@ const NEEDED = {
 type Code = keyof typeof NEEDED
 
 // One basic food, as it is stored in the app bundle (an array keeps the file small):
-// [NEVO code, Dutch name, English name, synonyms, kcal, protein, carbs, fat, fibre, sugar, salt, liquid]
+// [NEVO code, Dutch name, English name, synonyms, kcal, protein, carbs, fat, fibre, sugar, salt, liquid, icon]
 // All values are per 100 g (or per 100 ml for liquids). null = not known.
 export type CompactFood = [
   number,
@@ -35,6 +35,7 @@ export type CompactFood = [
   number | null,
   number | null,
   0 | 1,
+  string, // the food icon (see foodIcons.ts), '' when none was chosen
 ]
 
 export interface BasicFood {
@@ -50,6 +51,7 @@ export interface BasicFood {
   sugar?: number
   salt?: number
   liquid: boolean // measured in ml in the app
+  icon: string // the food icon (see foodIcons.ts)
 }
 
 // Splits one line into cells. NEVO puts every header in quotes and the values without.
@@ -100,8 +102,12 @@ export function isLiquidFood(group: string, name: string, quantity: string): boo
   return false
 }
 
-// Parses both NEVO files into the compact list.
-export function parseNevo(foodsText: string, legendText: string): CompactFood[] {
+// Parses both NEVO files into the compact list. iconOf picks each food's icon from its group and names.
+export function parseNevo(
+  foodsText: string,
+  legendText: string,
+  iconOf: (group: string, nl: string, en: string) => string = () => '',
+): CompactFood[] {
   const legend = readLegend(legendText)
   const [headerLine, ...rows] = lines(foodsText)
   const header = cells(headerLine)
@@ -146,13 +152,14 @@ export function parseNevo(foodsText: string, legendText: string): CompactFood[] 
       round(value('SUGAR')),
       sodium === null ? null : round((sodium * 2.5) / 1000, 3),
       isLiquidFood(row[col.group], row[col.nl], row[col.quantity]) ? 1 : 0,
+      iconOf(row[col.group], row[col.nl], row[col.en]),
     ]
   })
 }
 
 // Turns a compact row back into a readable object.
 export function expandFood(row: CompactFood): BasicFood {
-  const [code, nl, en, synonyms, kcal, protein, carbs, fat, fibre, sugar, salt, liquid] = row
+  const [code, nl, en, synonyms, kcal, protein, carbs, fat, fibre, sugar, salt, liquid, icon] = row
   return {
     code,
     nl,
@@ -166,6 +173,7 @@ export function expandFood(row: CompactFood): BasicFood {
     sugar: sugar ?? undefined,
     salt: salt ?? undefined,
     liquid: liquid === 1,
+    icon: icon ?? '',
   }
 }
 
