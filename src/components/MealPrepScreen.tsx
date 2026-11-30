@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db, deleteMealPrep, duplicateMealPrep } from '../db'
 import { per100g, perPortion, portionGrams, prepProductId } from '../mealPrep'
 import type { Meal, MealPrep, Product } from '../types'
+import { amountText } from '../units'
 import { fmt } from '../utils'
 import Button from './Button'
 import ExtrasLine from './ExtrasLine'
@@ -89,7 +90,7 @@ export default function MealPrepScreen({ date, meal, onLogged }: Props) {
               <div className="row-main">
                 <div className="row-title">{ingredient.name}</div>
               </div>
-              <div className="muted">{fmt(ingredient.grams)} g</div>
+              <div className="muted">{amountText(ingredient)}</div>
             </div>
           ))}
 

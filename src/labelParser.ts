@@ -9,6 +9,7 @@ export interface LabelValues {
   fibre?: number
   sugar?: number
   salt?: number
+  unit?: 'ml' // set when the label gives its values per 100 ml (a drink)
 }
 
 type Nutrient = 'energy' | 'protein' | 'carbs' | 'fat' | 'fibre' | 'sugar' | 'salt'
@@ -269,6 +270,11 @@ function readEnergy(text: string, column: number): number | undefined {
   return undefined
 }
 
+// Does the label give its values per 100 ml? Looks for "100 ml" in the header of the table.
+function perHundredMl(lines: string[]): boolean {
+  return lines.some((line) => /\b100\s?ml\b/.test(line))
+}
+
 export function parseLabel(text: string): LabelValues {
   const lines = fixGramsReadAsNine(
     text
@@ -316,5 +322,7 @@ export function parseLabel(text: string): LabelValues {
   for (const key of [...MACROS, 'fibre', 'sugar', 'salt'] as const) {
     if (values[key] !== undefined && values[key] > 100) delete values[key]
   }
+  // Only worth mentioning when values were found at all.
+  if (Object.keys(values).length > 0 && perHundredMl(lines)) values.unit = 'ml'
   return values
 }

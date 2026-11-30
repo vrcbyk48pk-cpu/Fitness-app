@@ -2,7 +2,7 @@ import Dexie, { type Table } from 'dexie'
 import type { SettingRow } from './backupData'
 import { t } from './i18n'
 import { prepProductId, toProduct } from './mealPrep'
-import type { Entry, Meal, MealPrep, Product, Profile, SavedMeal, Targets, WeightEntry } from './types'
+import type { Entry, Meal, MealPrep, Product, Profile, SavedMeal, Targets, UnitKey, WeightEntry } from './types'
 import { mealForTime, nutrientsFor, scaleNutrients, shiftDay, todayKey } from './utils'
 
 // The settings table holds one row per key:
@@ -170,21 +170,35 @@ export async function clearRecents(): Promise<void> {
 
 // ---------- Entries ----------
 
-// Logs a product for a given day and meal, and remembers it as recently used.
-// "portions" is given when the amount was chosen in portions rather than grams.
-export async function addEntry(product: Product, grams: number, date: string, meal: Meal, portions?: number): Promise<void> {
+// An amount to log: grams (or ml), and how many servings or pieces that was, if it was chosen that way.
+export interface LoggedAmount {
+  grams: number
+  count?: number
+  unit?: UnitKey
+}
+
+// Logs a product for a given day and meal, and remembers it, and the amount, for next time.
+export async function addEntry(product: Product, amount: LoggedAmount, date: string, meal: Meal): Promise<void> {
   const now = Date.now()
+  const counted = amount.count !== undefined && amount.unit !== undefined
   await db.entries.add({
-    ...nutrientsFor(product, grams),
+    ...nutrientsFor(product, amount.grams),
     date,
     meal,
     productId: product.id,
     name: product.name,
-    grams,
-    portions,
+    grams: amount.grams,
+    unit: product.unit,
+    portions: counted ? amount.count : undefined,
+    portionUnit: counted ? amount.unit : undefined,
     createdAt: now,
   })
-  await db.products.update(product.id, { lastUsed: now, lastGrams: grams })
+  await db.products.update(product.id, {
+    lastUsed: now,
+    lastGrams: amount.grams,
+    lastUnit: counted ? amount.unit : 'base',
+    lastCount: counted ? amount.count : undefined,
+  })
 }
 
 // Changes the grams and/or the meal of an entry. All nutrients scale with the grams.

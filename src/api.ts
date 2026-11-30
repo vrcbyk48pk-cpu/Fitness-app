@@ -1,5 +1,6 @@
 import { db, saveProduct } from './db'
 import type { Product, ProductDraft } from './types'
+import { isLiquidOff, servingFromOff, typicalAmount } from './units'
 
 // What can happen when we look up a barcode.
 export type LookupResult =
@@ -9,7 +10,22 @@ export type LookupResult =
   | { status: 'offline' } // no connection (or the server failed) and not cached yet
 
 // The product fields we ask Open Food Facts for. Asking for less keeps downloads small.
-const FIELDS = 'code,product_name,brands,image_front_small_url,image_front_url,nutriments'
+const FIELDS = [
+  'code',
+  'product_name',
+  'brands',
+  'image_front_small_url',
+  'image_front_url',
+  'nutriments',
+  // For servings and to recognise drinks:
+  'serving_size',
+  'serving_quantity',
+  'serving_quantity_unit',
+  'quantity',
+  'product_quantity_unit',
+  'nutrition_data_per',
+  'categories_tags',
+].join(',')
 
 // Open Food Facts sometimes sends numbers as text, so convert carefully.
 function toNumber(value: unknown): number | undefined {
@@ -40,6 +56,9 @@ function toDraft(barcode: string, p: any): ProductDraft {
     fibre: toNumber(n['fiber_100g']),
     sugar: toNumber(n['sugars_100g']),
     salt: toNumber(n['salt_100g']),
+    // Drinks are measured in ml. Open Food Facts gives their values per 100 ml under the same "_100g" names.
+    unit: isLiquidOff(p) ? 'ml' : undefined,
+    serving: servingFromOff(p),
   }
 }
 
@@ -75,11 +94,14 @@ export async function saveDraft(draft: ProductDraft): Promise<LookupResult> {
     fibre: draft.fibre,
     sugar: draft.sugar,
     salt: draft.salt,
+    unit: draft.unit,
+    serving: draft.serving,
     source: 'openfoodfacts',
     favourite: false,
     lastUsed: Date.now(),
-    lastGrams: 100,
+    lastGrams: 0,
   }
+  product.lastGrams = typicalAmount(product)
   await saveProduct(product)
   return { status: 'found', product }
 }

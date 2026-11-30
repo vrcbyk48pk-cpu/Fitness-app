@@ -260,6 +260,13 @@ export default function SettingsScreen({ appearance, onAppearance, onEditProfile
         {message && <p className="note">{message}</p>}
       </section>
 
+      <h2 className="section-title">{t('about.title')}</h2>
+      <section className="card surface">
+        <p className="muted">{t('about.text')}</p>
+        <p>{t('about.nevo')}</p>
+        <p>{t('about.off')}</p>
+      </section>
+
       {pending && (
         <Sheet title={t('settings.import')} onClose={() => setPending(null)}>
           <p className="muted">

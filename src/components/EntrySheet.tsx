@@ -5,7 +5,8 @@ import { parseNumber } from '../utils'
 import Button from './Button'
 import MealPicker from './MealPicker'
 import Sheet from './Sheet'
-import { t, tn, num, inputNumber } from '../i18n'
+import { t, num, inputNumber } from '../i18n'
+import { countText, measureOf, unitSwitchLabel } from '../units'
 
 interface Props {
   entry: Entry
@@ -43,13 +44,15 @@ export default function EntrySheet({ entry, onClose }: Props) {
           value={gramsText}
           onChange={(e) => setGramsText(e.target.value)}
           onFocus={(e) => e.target.select()}
-          aria-label={t('common.gramsLabel')}
+          aria-label={unitSwitchLabel(measureOf(entry))}
         />
-        <span className="muted">{t('entry.gramsKcal', { kcal: num(kcal) })}</span>
+        <span className="muted">
+          {measureOf(entry)} · {num(kcal)} kcal
+        </span>
       </div>
       {entry.portions !== undefined && (
         <p className="muted extras">
-          {t('entry.loggedAs', { portions: tn('amount.portions', entry.portions) })}
+          {t('entry.loggedAs', { portions: countText(entry.portions, entry.portionUnit ?? 'portion') })}
         </p>
       )}
 

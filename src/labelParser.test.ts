@@ -3,7 +3,7 @@ import { addsUp, type LabelValues, parseLabel } from './labelParser'
 
 // Most tests are about the four main values; this leaves fibre, sugar and salt out of the comparison.
 function main(values: LabelValues): LabelValues {
-  const { fibre: _fibre, sugar: _sugar, salt: _salt, ...rest } = values
+  const { fibre: _fibre, sugar: _sugar, salt: _salt, unit: _unit, ...rest } = values
   return rest
 }
 
@@ -391,7 +391,7 @@ waarvan suikers / of which sugars 4,7 g 5 %
 Vezels / Fibre 0 g
 Eiwitten / Protein 3,3 g 7 %
 Zout / Salt 0,1 g 2 %`
-    expect(parseLabel(text)).toEqual({ kcal: 64, fat: 3.6, carbs: 4.7, protein: 3.3, fibre: 0, sugar: 4.7, salt: 0.1 })
+    expect(parseLabel(text)).toEqual({ kcal: 64, fat: 3.6, carbs: 4.7, protein: 3.3, fibre: 0, sugar: 4.7, salt: 0.1, unit: 'ml' })
   })
 
   it('ignores saturated fat, trans fat and added sugars on a US style label', () => {
@@ -451,5 +451,25 @@ Eiwitten 12 g`
     const values = parseLabel(text)
     expect(values.fibre).toBe(1.5)
     expect(values.sugar).toBe(3.9)
+  })
+})
+
+describe('parseLabel: drinks', () => {
+  it('notices a label that gives its values per 100 ml', () => {
+    const text = `Voedingswaarde per 100 ml
+Energie 180 kJ / 43 kcal
+Vetten 0 g
+Koolhydraten 10,6 g
+waarvan suikers 10,6 g
+Eiwitten 0 g`
+    expect(parseLabel(text).unit).toBe('ml')
+  })
+
+  it('leaves solid foods in grams', () => {
+    expect(parseLabel('Per 100 g\nEnergie 250 kcal\nEiwitten 13 g').unit).toBeUndefined()
+  })
+
+  it('says nothing when nothing was read', () => {
+    expect(parseLabel('per 100 ml')).toEqual({})
   })
 })
