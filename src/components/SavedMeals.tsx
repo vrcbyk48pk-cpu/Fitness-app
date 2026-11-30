@@ -3,7 +3,8 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db, deleteSavedMeal, logSavedMeal, saveMeal } from '../db'
 import type { Entry, Meal, SavedMeal } from '../types'
 import { totalNutrients } from '../mealPrep'
-import type { Nutrients, SavedMealItem } from '../types'
+import type { Nutrients } from '../types'
+import { amountText } from '../units'
 import { fmt, mealLabel } from '../utils'
 import Button from './Button'
 import Sheet from './Sheet'
@@ -15,11 +16,6 @@ function summary(total: Nutrients): string {
   return t('saved.summary', { kcal: num(total.kcal), protein: fmt(total.protein) }) + fibre
 }
 
-// "1 portion · 350 g" or "100 g"
-function amount(item: SavedMealItem): string {
-  if (item.portions === undefined) return `${fmt(item.grams)} g`
-  return `${tn('amount.portions', item.portions)} · ${fmt(item.grams)} g`
-}
 
 // ---------- The list of saved meals on the Add screen ----------
 
@@ -59,7 +55,7 @@ export function SavedMealList({ date, meal, onLogged }: ListProps) {
             <div className="row plain" key={i}>
               <div className="row-main">
                 <div className="row-title">{item.name}</div>
-                <div className="muted">{amount(item)}</div>
+                <div className="muted">{amountText(item)}</div>
               </div>
               <div className="row-value">
                 {num(item.kcal)} <span className="muted">kcal</span>

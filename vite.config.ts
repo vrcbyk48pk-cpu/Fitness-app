@@ -1,12 +1,31 @@
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+import { readFileSync } from 'node:fs'
+import { parseNevo } from './src/nevo.ts'
+
+// Converts the NEVO food table (data/nevo) into a compact module of the app, at build time.
+// The app imports it as 'virtual:nevo'; it becomes a separate file that is loaded on the first search.
+function nevo(): Plugin {
+  const id = 'virtual:nevo'
+  return {
+    name: 'nevo',
+    resolveId: (source) => (source === id ? '\0' + id : undefined),
+    load(source) {
+      if (source !== '\0' + id) return undefined
+      const foods = readFileSync('data/nevo/NEVO2025_v9.0.csv', 'utf8')
+      const legend = readFileSync('data/nevo/NEVO2025_v9.0_Nutrienten_Nutrients.csv', 'utf8')
+      return `export default ${JSON.stringify(parseNevo(foods, legend))}`
+    },
+  }
+}
 
 export default defineConfig({
   // Relative paths, so the app works at https://<you>.github.io/<repo>/ without extra config.
   base: './',
   plugins: [
     react(),
+    nevo(),
     VitePWA({
       // The service worker updates itself whenever a new version is deployed.
       registerType: 'autoUpdate',

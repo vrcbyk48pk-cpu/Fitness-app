@@ -1,16 +1,17 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { addEntry, db, setFavourite } from '../db'
+import { t } from '../i18n'
 import type { Meal, Product } from '../types'
-import { fmt, formatDay, nutrientsFor, parseNumber } from '../utils'
+import { type Amount, amountToGrams, initialAmount, measureOf, per100Text, servingOf } from '../units'
+import { formatDay, nutrientsFor } from '../utils'
+import AmountPicker from './AmountPicker'
 import Button from './Button'
 import ExtrasLine from './ExtrasLine'
 import Icon from './Icon'
 import MacroTiles from './MacroTiles'
 import MealPicker from './MealPicker'
-import Segmented from './Segmented'
 import Sheet from './Sheet'
-import { t, tn, inputNumber } from '../i18n'
 
 interface Props {
   product: Product
@@ -20,41 +21,21 @@ interface Props {
   onAdded: (message: string) => void
 }
 
-type Unit = 'portions' | 'grams'
-
-const units = (): { value: Unit; label: string }[] => [
-  { value: 'portions', label: t('product.portions') },
-  { value: 'grams', label: t('common.gramsLabel') },
-]
-
-const QUICK: Record<Unit, number[]> = {
-  portions: [0.5, 1, 1.5, 2],
-  grams: [50, 100, 150, 200],
-}
-
 // Shows a product, lets you pick the amount and the meal, and logs it.
-// Meal preps that were divided into portions can be logged in portions or in grams.
 export default function ProductSheet({ product, date, meal: initialMeal, onClose, onAdded }: Props) {
-  const portionGrams = product.portionGrams
+  const serving = servingOf(product)
   const [meal, setMeal] = useState(initialMeal)
-  const [unit, setUnit] = useState<Unit>(portionGrams ? 'portions' : 'grams')
-  const [amountText, setAmountText] = useState(portionGrams ? '1' : inputNumber(product.lastGrams))
+  // Starts with what you used last time for this food, or one serving/piece, or a typical amount.
+  const [amount, setAmount] = useState<Amount | null>(() => initialAmount(product))
   // Read the favourite flag live from the database so the star updates when tapped.
   const favourite = useLiveQuery(() => db.products.get(product.id), [product.id])?.favourite ?? product.favourite
 
-  const amount = parseNumber(amountText)
-  const valid = amount !== null && amount > 0
-  // Whatever the unit, the entry is stored in grams.
-  const grams = !valid ? 0 : unit === 'portions' && portionGrams ? amount * portionGrams : amount
-
-  function switchUnit(next: Unit) {
-    setUnit(next)
-    setAmountText(next === 'portions' ? '1' : inputNumber(portionGrams ?? product.lastGrams))
-  }
+  const grams = amount ? amountToGrams(amount, serving) : 0
 
   async function add() {
-    if (!valid) return
-    await addEntry(product, grams, date, meal, unit === 'portions' ? amount : undefined)
+    if (!amount) return
+    const counted = amount.mode === 'count' && serving
+    await addEntry(product, { grams, count: counted ? amount.value : undefined, unit: counted ? serving.unit : undefined }, date, meal)
     onAdded(t('product.added', { name: product.name }))
   }
 
@@ -72,6 +53,7 @@ export default function ProductSheet({ product, date, meal: initialMeal, onClose
           <div className="product-name">{product.name}</div>
           {product.brand && <div className="muted">{product.brand}</div>}
           {product.source === 'mealprep' && <div className="muted">{t('picker.mealPrep')}</div>}
+          {product.source === 'nevo' && <span className="tag">{t('basic.tag')}</span>}
         </div>
         <Button
           layout="round"
@@ -82,36 +64,12 @@ export default function ProductSheet({ product, date, meal: initialMeal, onClose
         />
       </div>
 
-      <div className="label">{t('common.per100g')}</div>
+      <div className="label">{per100Text(measureOf(product))}</div>
       <MacroTiles {...product} />
       <ExtrasLine {...product} />
 
       <div className="label">{t('common.amount')}</div>
-      {portionGrams && (
-        <div className="unit-picker">
-          <Segmented options={units()} value={unit} onChange={switchUnit} inset />
-        </div>
-      )}
-      <div className="input-row">
-        <input
-          className="input number amount-input"
-          inputMode="decimal"
-          value={amountText}
-          onChange={(e) => setAmountText(e.target.value)}
-          onFocus={(e) => e.target.select()}
-          aria-label={unit === 'portions' ? t('product.portions') : t('common.gramsLabel')}
-        />
-        <span className="muted">
-          {unit === 'portions' ? tn('product.portionGrams', amount ?? 0, { grams: fmt(grams) }) : t('common.grams')}
-        </span>
-      </div>
-      <div className="quick-row">
-        {QUICK[unit].map((q) => (
-          <Button key={q} size="small" variant={amount === q ? 'primary' : 'quiet'} onClick={() => setAmountText(String(q))}>
-            {unit === 'portions' ? fmt(q) : `${q} g`}
-          </Button>
-        ))}
-      </div>
+      <AmountPicker food={product} initial={initialAmount(product)} onChange={setAmount} />
 
       <div className="label">{t('common.meal')}</div>
       <MealPicker meal={meal} setMeal={setMeal} inset />
@@ -120,8 +78,10 @@ export default function ProductSheet({ product, date, meal: initialMeal, onClose
       <MacroTiles {...nutrientsFor(product, grams)} />
       <ExtrasLine {...nutrientsFor(product, grams)} />
 
+      {product.source === 'nevo' && <p className="muted extras">{t('about.nevo')}</p>}
+
       <div className="sheet-actions">
-        <Button variant="primary" block onClick={add} disabled={!valid}>
+        <Button variant="primary" block onClick={add} disabled={!amount}>
           {t('product.addTo', { day: formatDay(date).toLowerCase() })}
         </Button>
       </div>

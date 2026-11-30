@@ -5,6 +5,7 @@ import {
   dailyKcalForPace,
   estimateDate,
   goalDate,
+  isSurplus,
   isUnderweight,
   longRoadNote,
   maintenance,
@@ -371,5 +372,63 @@ describe('other checks', () => {
     expect(needsGoalDetails({ ...man, goal: 'recomp' })).toBe(true)
     expect(needsGoalDetails({ ...man, goal: 'recomp', pace: 0.5 })).toBe(false)
     expect(needsGoalDetails({ ...man, goal: 'maintain' })).toBe(false)
+  })
+})
+
+describe('bulking (gain weight)', () => {
+  const today = new Date(2026, 10, 30)
+
+  it('is a separate goal from building muscle (lean), with its own paces', () => {
+    expect(paceFor('bulk')).toBe(0.5) // recommended
+    expect(paceFor('bulk', 0.75)).toBe(0.75)
+    expect(paceFor('bulk', 1)).toBe(0.5) // 1 kg a week is not an option
+    expect(isSurplus('bulk')).toBe(true)
+    expect(isSurplus('muscle')).toBe(true)
+    expect(isSurplus('recomp')).toBe(false)
+  })
+
+  it('adds the daily surplus of the chosen pace to maintenance', () => {
+    // 2797.75 + 275 / 550 / 825
+    expect(suggestTargets({ ...man, goal: 'bulk', pace: 0.25 }).targets.kcal).toBe(3070)
+    expect(suggestTargets({ ...man, goal: 'bulk', pace: 0.5 }).targets.kcal).toBe(3350)
+    expect(suggestTargets({ ...man, goal: 'bulk', pace: 0.75 }).targets.kcal).toBe(3620)
+    expect(suggestTargets({ ...man, goal: 'bulk' }).weeklyChange).toBeCloseTo(0.5)
+  })
+
+  it('uses 1.8 g protein per kg and 30% fat', () => {
+    const { kcal, protein, fat, carbs } = suggestTargets({ ...man, goal: 'bulk', pace: 0.5 }).targets
+    expect(protein).toBe(144)
+    expect(fat).toBe(Math.round((0.3 * kcal) / 9))
+    expect(Math.abs(4 * protein + 4 * carbs + 9 * fat - kcal)).toBeLessThanOrEqual(8)
+  })
+
+  it('eats more than building muscle at the same pace would, from 0.5 kg a week', () => {
+    expect(suggestTargets({ ...man, goal: 'bulk' }).targets.kcal).toBeGreaterThan(suggestTargets({ ...man, goal: 'muscle' }).targets.kcal)
+  })
+
+  it('shows every pace with its calories and goal date, all available', () => {
+    const choices = paceChoices({ ...man, goal: 'bulk', targetWeightKg: 86 }, today)
+    expect(choices.map((c) => c.value)).toEqual([0.25, 0.5, 0.75])
+    expect(choices.map((c) => c.kcal)).toEqual([3070, 3350, 3620])
+    expect(choices.every((c) => c.available)).toBe(true)
+    // 6 kg: 24, 12 and 8 weeks
+    expect(choices.map((c) => c.date)).toEqual([new Date(2027, 4, 17), new Date(2027, 1, 22), new Date(2027, 0, 25)])
+  })
+
+  it('needs a target above the current weight', () => {
+    expect(targetWeightProblem('bulk', 80, 86)).toBeNull()
+    expect(targetWeightProblem('bulk', 80, 80)).toContain('above your current 80 kg')
+    expect(targetWeightProblem('bulk', 80, 75)).toContain('gain weight')
+  })
+
+  it('asks for the target and pace when they are missing', () => {
+    expect(needsGoalDetails({ ...man, goal: 'bulk' })).toBe(true)
+    expect(needsGoalDetails({ ...man, goal: 'bulk', targetWeightKg: 86 })).toBe(true)
+    expect(needsGoalDetails({ ...man, goal: 'bulk', targetWeightKg: 86, pace: 0.5 })).toBe(false)
+  })
+
+  it('estimates the date from the latest weight', () => {
+    expect(goalDate({ ...man, goal: 'bulk', pace: 0.5, targetWeightKg: 86 }, today)).toEqual(new Date(2027, 1, 22))
+    expect(goalDate({ ...man, weightKg: 83, goal: 'bulk', pace: 0.5, targetWeightKg: 86 }, today)).toEqual(new Date(2027, 0, 11)) // 3 kg = 6 weeks
   })
 })

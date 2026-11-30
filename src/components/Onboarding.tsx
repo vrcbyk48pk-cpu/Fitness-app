@@ -6,6 +6,7 @@ import {
   goalOptions,
   goalDate,
   hasPace,
+  isSurplus,
   isUnderweight,
   longRoadNote,
   paceChoices,
@@ -101,7 +102,7 @@ export default function Onboarding({ profile, firstRun, onDone }: Props) {
   // How long the target takes at the recommended pace, to remark on it when it is far away.
   const weeksAway =
     goal && weight !== null && target !== null && targetProblem === null
-      ? weeksToTarget(weight, target, goal === 'muscle' ? paceFor(goal) : -paceFor(goal))
+      ? weeksToTarget(weight, target, isSurplus(goal) ? paceFor(goal) : -paceFor(goal))
       : null
 
   // ----- Everything except the pace -----
@@ -264,7 +265,7 @@ export default function Onboarding({ profile, firstRun, onDone }: Props) {
           <>
             <h1 className="page-title">{t('onb.paceTitle')}</h1>
             <p className="muted">
-              {goal === 'muscle' ? t('onb.paceMuscle') : t('onb.paceDeficit')}
+              {goal === 'muscle' ? t('onb.paceMuscle') : goal === 'bulk' ? t('onb.paceBulk') : t('onb.paceDeficit')}
             </p>
             <PacePicker choices={choices} value={pace} onChange={setChosenPace} targetKg={draft.targetWeightKg} />
             {pace === undefined && (

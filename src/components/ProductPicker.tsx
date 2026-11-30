@@ -2,10 +2,11 @@ import { lazy, Suspense, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { lookupBarcode, type LookupResult } from '../api'
 import { db, removeFromRecents } from '../db'
-import { t } from '../i18n'
+import { num, t } from '../i18n'
 import { addsUp } from '../labelParser'
+import { amountText, amountToGrams, initialAmount, servingOf } from '../units'
 import type { Product, ProductDraft } from '../types'
-import { fmt, nutrientsFor } from '../utils'
+import { nutrientsFor } from '../utils'
 import Button from './Button'
 import Icon from './Icon'
 import ManualForm from './ManualForm'
@@ -13,6 +14,16 @@ import Scanner from './Scanner'
 import SearchSheet from './SearchSheet'
 import Segmented from './Segmented'
 import SwipeRow from './SwipeRow'
+
+// What tapping "+" would log, e.g. "2 eggs · 110 g · 154 kcal".
+function lastAmountText(product: Product): string {
+  const amount = initialAmount(product)
+  const serving = servingOf(product)
+  const grams = amountToGrams(amount, serving)
+  const counted = amount.mode === 'count' && serving
+  const text = amountText({ grams, unit: product.unit, portions: counted ? amount.value : undefined, portionUnit: counted ? serving.unit : undefined })
+  return `${text} · ${num(nutrientsFor(product, grams).kcal)} kcal`
+}
 
 // The label scanner (and with it the OCR code) is only downloaded when it is first used.
 const LabelScanner = lazy(() => import('./LabelScanner'))
@@ -168,7 +179,7 @@ export default function ProductPicker({ onPick, onQuickAdd, extraLists = [] }: P
                   </div>
                   <div className="muted">
                     {p.source === 'mealprep' && `${t('picker.mealPrep')} · `}
-                    {fmt(p.lastGrams)} g · {Math.round(nutrientsFor(p, p.lastGrams).kcal)} kcal
+                    {lastAmountText(p)}
                   </div>
                 </button>
                 {onQuickAdd && (

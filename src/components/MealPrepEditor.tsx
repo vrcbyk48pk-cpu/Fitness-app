@@ -1,8 +1,11 @@
 import { useState } from 'react'
 import { saveMealPrep } from '../db'
 import { per100g, perPortion, portionGrams, prepProblem, rawWeight } from '../mealPrep'
+import type { LoggedAmount } from '../db'
 import type { Ingredient, MealPrep, Nutrients } from '../types'
+import { type Amount, amountText, initialAmount } from '../units'
 import { fmt, nutrientsFor, parseNumber, scaleNutrients } from '../utils'
+import type { AmountFood } from './AmountPicker'
 import AmountSheet from './AmountSheet'
 import Button from './Button'
 import ExtrasLine from './ExtrasLine'
@@ -20,8 +23,19 @@ interface AmountState {
   index?: number // set when changing an existing ingredient
   productId: string
   name: string
-  per100g: Nutrients
-  grams: number
+  food: AmountFood & Nutrients // per 100 g (or ml), with its unit and serving
+  initial: Amount
+}
+
+// An ingredient as a food again: per 100 g (or ml), and its piece size if it was entered in pieces.
+function ingredientFood(ingredient: Ingredient): AmountFood & Nutrients {
+  const per100 = scaleNutrients(ingredient, 100 / ingredient.grams)
+  const pieces = ingredient.portions !== undefined && ingredient.portionUnit !== undefined
+  return {
+    ...per100,
+    unit: ingredient.unit,
+    serving: pieces ? { unit: ingredient.portionUnit!, size: ingredient.grams / ingredient.portions! } : undefined,
+  }
 }
 
 // Create or edit a meal prep: name, ingredients, cooked weight and portions.
@@ -44,13 +58,16 @@ export default function MealPrepEditor({ prep, onDone }: Props) {
   const problem = prepProblem(draft)
   const portion = portionGrams(draft)
 
-  function saveAmount(grams: number) {
+  function saveAmount(chosen: LoggedAmount) {
     if (!amount) return
     const ingredient: Ingredient = {
-      ...nutrientsFor(amount.per100g, grams),
+      ...nutrientsFor(amount.food, chosen.grams),
       productId: amount.productId,
       name: amount.name,
-      grams,
+      grams: chosen.grams,
+      unit: amount.food.unit,
+      portions: chosen.count,
+      portionUnit: chosen.count !== undefined ? chosen.unit : undefined,
     }
     setIngredients(
       amount.index === undefined
@@ -77,7 +94,7 @@ export default function MealPrepEditor({ prep, onDone }: Props) {
         <ProductPicker
           onPick={(product) => {
             setPicking(false)
-            setAmount({ productId: product.id, name: product.name, per100g: product, grams: 100 })
+            setAmount({ productId: product.id, name: product.name, food: product, initial: initialAmount(product) })
           }}
         />
       </>
@@ -110,14 +127,17 @@ export default function MealPrepEditor({ prep, onDone }: Props) {
                 index: i,
                 productId: ingredient.productId,
                 name: ingredient.name,
-                per100g: scaleNutrients(ingredient, 100 / ingredient.grams),
-                grams: ingredient.grams,
+                food: ingredientFood(ingredient),
+                initial:
+                  ingredient.portions !== undefined
+                    ? { mode: 'count', value: ingredient.portions }
+                    : { mode: 'base', value: ingredient.grams },
               })
             }
           >
             <div className="row-title">{ingredient.name}</div>
             <div className="muted">
-              {fmt(ingredient.grams)} g · {num(ingredient.kcal)} kcal
+              {amountText(ingredient)} · {num(ingredient.kcal)} kcal
             </div>
           </button>
           <Button
@@ -191,8 +211,8 @@ export default function MealPrepEditor({ prep, onDone }: Props) {
       {amount && (
         <AmountSheet
           name={amount.name}
-          per100g={amount.per100g}
-          initialGrams={amount.grams}
+          food={amount.food}
+          initial={amount.initial}
           actionLabel={amount.index === undefined ? t('prep.addIngredient') : t('prep.saveAmount')}
           onSave={saveAmount}
           onClose={() => setAmount(null)}

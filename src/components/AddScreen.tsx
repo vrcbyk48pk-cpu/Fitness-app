@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { addEntry, db, logAgain } from '../db'
+import { amountText, amountToGrams, initialAmount, servingOf } from '../units'
 import type { Entry, Meal, Product } from '../types'
-import { fmt, formatDay, mealLabel, shiftDay, todayKey } from '../utils'
+import { formatDay, mealLabel, shiftDay, todayKey } from '../utils'
 import Button from './Button'
 import MealPicker from './MealPicker'
 import ProductPicker from './ProductPicker'
@@ -24,8 +25,13 @@ export default function AddScreen({ date, meal, setMeal, onLogged }: Props) {
 
   // One-tap re-log: same amount as last time, straight into the selected meal.
   async function quickAdd(p: Product) {
-    await addEntry(p, p.lastGrams, date, meal)
-    onLogged(t('add.added', { name: p.name, grams: fmt(p.lastGrams) }), false)
+    // The same amount, in the same unit, as last time (or one serving or piece).
+    const amount = initialAmount(p)
+    const serving = servingOf(p)
+    const counted = amount.mode === 'count' && serving
+    const logged = { grams: amountToGrams(amount, serving), count: counted ? amount.value : undefined, unit: counted ? serving.unit : undefined }
+    await addEntry(p, logged, date, meal)
+    onLogged(t('add.added', { name: p.name, amount: amountText({ ...logged, unit: p.unit, portions: logged.count, portionUnit: logged.unit }) }), false)
   }
 
   return (
@@ -97,7 +103,7 @@ function DayBeforeList({ from, to, meal, onLogged }: DayBeforeProps) {
           <div className="row-main">
             <div className="row-title">{entry.name}</div>
             <div className="muted">
-              {mealLabel(entry.meal)} · {fmt(entry.grams)} g · {num(entry.kcal)} kcal
+              {mealLabel(entry.meal)} · {amountText(entry)} · {num(entry.kcal)} kcal
             </div>
           </div>
           <Button variant="primary" size="small" layout="round" icon="plus" onClick={() => again(entry)} aria-label={t('add.logAgain', { name: entry.name })} />

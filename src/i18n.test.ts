@@ -73,12 +73,12 @@ describe('t and tn', () => {
   })
 
   it('chooses between one and several', () => {
-    expect(tn('amount.portions', 1)).toBe('1 portion')
-    expect(tn('amount.portions', 2)).toBe('2 portions')
-    expect(tn('amount.portions', 1.5)).toBe('1.5 portions')
+    expect(tn('unit.portion', 1)).toBe('1 portion')
+    expect(tn('unit.portion', 2)).toBe('2 portions')
+    expect(tn('unit.portion', 1.5)).toBe('1.5 portions')
     setLanguage('nl')
-    expect(tn('amount.portions', 1)).toBe('1 portie')
-    expect(tn('amount.portions', 1.5)).toBe('1,5 porties')
+    expect(tn('unit.portion', 1)).toBe('1 portie')
+    expect(tn('unit.portion', 1.5)).toBe('1,5 porties')
   })
 
   it('uses the Dutch words from food labels', () => {

@@ -18,7 +18,7 @@ export const KCAL_PER_KG = 7700
 
 // The paces you can choose for each goal, in kg per week.
 // (Recomposition means losing fat slowly while building muscle, so its pace is also a deficit.)
-type GoalWithPace = 'lose' | 'muscle' | 'recomp'
+type GoalWithPace = 'lose' | 'muscle' | 'bulk' | 'recomp'
 
 // "labelKey" is the key of the name in the translation files.
 export const PACE_OPTIONS: Record<GoalWithPace, { value: number; labelKey: string; recommended?: boolean }[]> = {
@@ -28,15 +28,27 @@ export const PACE_OPTIONS: Record<GoalWithPace, { value: number; labelKey: strin
     { value: 0.75, labelKey: 'pace.fast' },
     { value: 1, labelKey: 'pace.veryFast' },
   ],
+  // Building muscle (lean): a small surplus, so little fat comes along.
   muscle: [
     { value: 0.25, labelKey: 'pace.lean', recommended: true },
     { value: 0.5, labelKey: 'pace.faster' },
+  ],
+  // Gaining weight (bulking): a clearly bigger surplus.
+  bulk: [
+    { value: 0.25, labelKey: 'pace.relaxed' },
+    { value: 0.5, labelKey: 'pace.steady', recommended: true },
+    { value: 0.75, labelKey: 'pace.fast' },
   ],
   recomp: [
     { value: 0.25, labelKey: 'pace.gentle' },
     { value: 0.5, labelKey: 'pace.steady', recommended: true },
     { value: 0.75, labelKey: 'pace.fast' },
   ],
+}
+
+// Goals that eat more than maintenance: the pace is a surplus, and the target must be higher.
+export function isSurplus(goal: Goal): boolean {
+  return goal === 'muscle' || goal === 'bulk'
 }
 
 export function hasPace(goal: Goal): goal is GoalWithPace {
@@ -47,6 +59,7 @@ export function hasPace(goal: Goal): goal is GoalWithPace {
 const PROTEIN_PER_KG: Record<Goal, number> = {
   lose: 2.0,
   muscle: 1.8,
+  bulk: 1.8,
   recomp: 2.2,
   maintain: 1.6,
 }
@@ -55,6 +68,7 @@ const PROTEIN_PER_KG: Record<Goal, number> = {
 const FAT_SHARE: Record<Goal, number> = {
   lose: 0.25,
   muscle: 0.25,
+  bulk: 0.3, // more fat makes the larger amount of food easier to eat
   recomp: 0.25,
   maintain: 0.3,
 }
@@ -108,7 +122,7 @@ export function suggestTargets(profile: Profile): Suggestion {
   if (profile.goal === 'lose') {
     kcal = maintain - perDay
     goalText = t('calc.loseText', { pace: num(pace, 2), kcal: num(perDay) })
-  } else if (profile.goal === 'muscle') {
+  } else if (profile.goal === 'muscle' || profile.goal === 'bulk') {
     kcal = maintain + perDay
     goalText = t('calc.muscleText', { pace: num(pace, 2), kcal: num(perDay) })
   } else if (profile.goal === 'recomp') {
@@ -179,7 +193,7 @@ export function paceChoices(profile: Profile, from: Date): PaceChoice[] {
   if (!hasPace(profile.goal)) return []
   const rest = bmr(profile)
   const maintain = maintenance(profile)
-  const isDeficit = profile.goal !== 'muscle'
+  const isDeficit = !isSurplus(profile.goal)
 
   return PACE_OPTIONS[profile.goal].map((option) => {
     const suggestion = suggestTargets({ ...profile, pace: option.value })
@@ -231,6 +245,9 @@ export function targetWeightProblem(goal: Goal, currentKg: number, targetKg: num
   }
   if (goal === 'muscle' && targetKg <= currentKg) {
     return t('calc.targetHigher', { kg: num(currentKg, 1) })
+  }
+  if (goal === 'bulk' && targetKg <= currentKg) {
+    return t('calc.targetHigherBulk', { kg: num(currentKg, 1) })
   }
   return null
 }
@@ -284,7 +301,7 @@ export function needsGoalDetails(profile: Profile): boolean {
 
 // ---------- The choices, with their text in the current language ----------
 
-const GOALS: Goal[] = ['lose', 'muscle', 'recomp', 'maintain']
+const GOALS: Goal[] = ['lose', 'muscle', 'bulk', 'recomp', 'maintain']
 const ACTIVITIES: Activity[] = ['sedentary', 'light', 'moderate', 'very', 'extreme']
 
 export function goalOptions(): { value: Goal; label: string; description: string }[] {

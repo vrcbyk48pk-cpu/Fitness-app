@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { saveProduct } from '../db'
-import type { Product, ProductDraft } from '../types'
+import type { Measure, Product, ProductDraft } from '../types'
+import { per100Text, typicalAmount, unitSwitchLabel } from '../units'
 import { parseNumber } from '../utils'
 import Button from './Button'
+import Segmented from './Segmented'
 import Sheet from './Sheet'
 import { t, inputNumber } from '../i18n'
 
@@ -27,6 +29,7 @@ function optional(value: string): number | undefined | null {
 // It is also the review screen after a label scan.
 export default function ManualForm({ draft, note, photo, onScanLabel, onClose, onSaved }: Props) {
   const [name, setName] = useState(draft.name ?? '')
+  const [measure, setMeasure] = useState<Measure>(draft.unit ?? 'g')
   const [kcal, setKcal] = useState(text(draft.kcal))
   const [protein, setProtein] = useState(text(draft.protein))
   const [carbs, setCarbs] = useState(text(draft.carbs))
@@ -68,11 +71,14 @@ export default function ManualForm({ draft, note, photo, onScanLabel, onClose, o
       fibre: extras.fibre ?? undefined,
       sugar: extras.sugar ?? undefined,
       salt: extras.salt ?? undefined,
+      unit: measure === 'ml' ? 'ml' : undefined,
+      serving: draft.serving,
       source: 'custom',
       favourite: false,
       lastUsed: Date.now(),
-      lastGrams: 100,
+      lastGrams: 0,
     }
+    product.lastGrams = typicalAmount(product)
     await saveProduct(product)
     onSaved(product)
   }
@@ -102,7 +108,17 @@ export default function ManualForm({ draft, note, photo, onScanLabel, onClose, o
         </label>
 
         <div>
-          <div className="label">{t('common.per100g')}</div>
+          <div className="label">{t('manual.measuredIn')}</div>
+          <Segmented
+            options={[
+              { value: 'g', label: unitSwitchLabel('g') },
+              { value: 'ml', label: unitSwitchLabel('ml') },
+            ]}
+            value={measure}
+            onChange={setMeasure}
+            inset
+          />
+          <div className="label">{per100Text(measure)}</div>
           <div className="field-grid">
             <NumberField label={t('field.kcal')} value={kcal} onChange={setKcal} highlight={highlight(values.kcal === null)} />
             <NumberField label={t('field.protein')} value={protein} onChange={setProtein} highlight={highlight(values.protein === null)} />
@@ -112,7 +128,9 @@ export default function ManualForm({ draft, note, photo, onScanLabel, onClose, o
         </div>
 
         <div>
-          <div className="label">{t('manual.optional')}</div>
+          <div className="label">
+            {t('manual.optional')} · {per100Text(measure).toLowerCase()}
+          </div>
           <div className="field-grid three">
             <NumberField label={t('field.fibre')} value={fibre} onChange={setFibre} placeholder="–" />
             <NumberField label={t('field.sugar')} value={sugar} onChange={setSugar} placeholder="–" />

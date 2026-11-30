@@ -2,12 +2,13 @@ import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { copyMealFromDayBefore, db, DEFAULT_TARGETS, entriesForMeal, getTargets } from '../db'
 import type { Entry, Meal } from '../types'
-import { fmt, formatDay, mealLabel, MEALS, shiftDay, sumExtra, sumMacros, todayKey } from '../utils'
+import { formatDay, mealLabel, MEALS, shiftDay, sumExtra, sumMacros, todayKey } from '../utils'
 import BackupBanner from './BackupBanner'
 import Button from './Button'
 import CalorieRing from './CalorieRing'
 import DayDetails from './DayDetails'
 import EnergyBar from './EnergyBar'
+import { amountText } from '../units'
 import EntrySheet from './EntrySheet'
 import MacroBar from './MacroBar'
 import { SaveMealSheet } from './SavedMeals'
@@ -165,8 +166,7 @@ function MealSection({ meal, date, entries, onAdd, onEdit, onSave, onToast }: Se
           <div className="row-main">
             <div className="row-title">{entry.name}</div>
             <div className="muted">
-              {entry.portions !== undefined && `${tn('amount.portions', entry.portions)} · `}
-              {fmt(entry.grams)} g
+              {amountText(entry)}
             </div>
           </div>
           <div className="row-value">

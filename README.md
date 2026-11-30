@@ -5,7 +5,10 @@ No account, no server: everything is stored on the phone.
 
 - Scan a barcode with the camera, product data comes from [Open Food Facts](https://world.openfoodfacts.org)
 - Every scanned product is cached, so re-scanning is instant and works offline
+- Basic foods (eggs, vegetables, rice, chicken...) from the Dutch NEVO table, built into the app
+  and searchable offline, in Dutch and English, with typo tolerance
 - Search Open Food Facts by name (Dutch products first), or enter a food manually
+- Servings and pieces (1 bar, 2 eggs, 1 slice) as well as grams, and ml for drinks
 - Scan a nutrition label: photograph the table and the values are read on the phone itself
   (Tesseract.js, Dutch + English), then shown for you to check before anything is saved
 - Meals (breakfast, lunch, dinner, snacks) with subtotals; tap an entry to edit or delete it
@@ -85,6 +88,10 @@ src/
   types.ts                 the shapes of the data: Product, Entry, SavedMeal, WeightEntry, Profile
   db.ts                    the local database (Dexie / IndexedDB), its versions and helper functions
   api.ts                   barcode lookup and name search (local cache first, then Open Food Facts)
+  nevo.ts                  reads the NEVO files (runs at build time, see vite.config.ts)
+  basicFoods.ts            loads the basic foods; typical weights of eggs, slices, pieces
+  foodSearch.ts            searching the basic foods: Dutch and English, typos, ranking
+  units.ts                 servings, pieces, grams and ml; quick picks; drinks from Open Food Facts
   calculator.ts            calorie and macro suggestion from your profile, pace options, goal date
   mealPrep.ts              meal prep maths: totals, per 100 g of the cooked dish, per portion
   backupData.ts            checks backup files from every version, and works out what a merge adds
@@ -116,7 +123,8 @@ src/
     BackupBanner.tsx       the reminder on Today when the last backup is over a week old
     ExtrasLine.tsx         one line with the known fibre, sugar and salt
     Scanner.tsx            the barcode camera view (@zxing/browser), with the flashlight
-    SearchSheet.tsx        search by name
+    SearchSheet.tsx        search by name: basic foods, your foods, then Open Food Facts
+    AmountPicker.tsx       choose an amount in servings, pieces, grams or ml
     LabelScanner.tsx       label photo: crop, read, "nothing readable" (loaded on demand)
     CropBox.tsx            the draggable crop rectangle
     ProductSheet.tsx       product details, grams, meal, "Add to today"
