@@ -9,6 +9,7 @@ import { fmt, mealLabel } from '../utils'
 import Button from './Button'
 import Sheet from './Sheet'
 import { t, tn, num } from '../i18n'
+import { FoodPic, ItemCluster } from './FoodPic'
 
 // Combined calories, protein and fibre, e.g. "550 kcal · 40 g protein · 11.5 g fibre".
 function summary(total: Nutrients): string {
@@ -41,6 +42,7 @@ export function SavedMealList({ date, meal, onLogged }: ListProps) {
       )}
       {savedMeals.map((saved) => (
         <div className="row surface" key={saved.id}>
+          <ItemCluster items={saved.items} name={saved.name} />
           <button className="row-main" onClick={() => setOpen(saved)}>
             <div className="row-title">{saved.name}</div>
             <div className="muted">{summary(totalNutrients(saved.items))}</div>
@@ -53,6 +55,7 @@ export function SavedMealList({ date, meal, onLogged }: ListProps) {
         <Sheet title={open.name} onClose={() => setOpen(null)}>
           {open.items.map((item, i) => (
             <div className="row plain" key={i}>
+              <FoodPic productId={item.productId} name={item.name} />
               <div className="row-main">
                 <div className="row-title">{item.name}</div>
                 <div className="muted">{amountText(item)}</div>

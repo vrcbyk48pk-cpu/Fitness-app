@@ -36,7 +36,9 @@ export interface Product extends Nutrients {
   id: string // the barcode, "custom-..." for typed-in products, "prep-..." for meal preps, "nevo-..." for basic foods
   name: string
   brand?: string
-  imageUrl?: string
+  imageUrl?: string // small photo, for lists
+  imageLarge?: string // larger photo, for the product sheet
+  icon?: string // a food icon (see foodIcons.ts), shown when there is no photo
   source: 'openfoodfacts' | 'custom' | 'mealprep' | 'nevo'
   favourite: boolean
   lastUsed: number // timestamp, used to sort the "Recent" list (0 = not in Recent)
@@ -77,6 +79,8 @@ export type ProductDraft = Partial<Nutrients> & {
   name?: string
   brand?: string
   imageUrl?: string
+  imageLarge?: string
+  icon?: string
   unit?: Measure
   serving?: Serving
 }

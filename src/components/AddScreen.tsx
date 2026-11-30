@@ -10,6 +10,7 @@ import ProductPicker from './ProductPicker'
 import ProductSheet from './ProductSheet'
 import { SavedMealList } from './SavedMeals'
 import { t, num } from '../i18n'
+import { FoodPic } from './FoodPic'
 
 interface Props {
   date: string
@@ -100,6 +101,7 @@ function DayBeforeList({ from, to, meal, onLogged }: DayBeforeProps) {
       {entries.length === 0 && <p className="empty">{t('add.nothingOn', { day: formatDay(from).toLowerCase() })}</p>}
       {entries.map((entry) => (
         <div className="row surface" key={entry.id}>
+          <FoodPic productId={entry.productId} name={entry.name} />
           <div className="row-main">
             <div className="row-title">{entry.name}</div>
             <div className="muted">

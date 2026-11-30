@@ -388,6 +388,8 @@
   "about.text": "Basisproducten zoals eieren, groente en rijst komen uit NEVO, de Nederlandse tabel met voedingswaarden. Verpakte producten komen van Open Food Facts.",
   "about.nevo": "Gebaseerd op gegevens uit NEVO-online versie 2025/9.0, RIVM, Bilthoven",
   "about.off": "Productgegevens van Open Food Facts (openfoodfacts.org), beschikbaar onder de Open Database License.",
+  "about.icons": "Voedselicoontjes: Microsoft Fluent Emoji (MIT-licentie)",
+  "about.photos": "Productfoto's: bijdragers van Open Food Facts (CC BY-SA)",
   "search.offCredit": "Productgegevens: Open Food Facts",
   "manual.measuredIn": "Gemeten in",
   "goal.bulk": "Aankomen (bulken)",

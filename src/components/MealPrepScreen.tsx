@@ -12,6 +12,7 @@ import MealPrepEditor from './MealPrepEditor'
 import ProductSheet from './ProductSheet'
 import Sheet from './Sheet'
 import { t, num } from '../i18n'
+import { FoodPic, ItemCluster } from './FoodPic'
 
 interface Props {
   date: string // the day that logging goes to
@@ -58,6 +59,7 @@ export default function MealPrepScreen({ date, meal, onLogged }: Props) {
 
       {preps.map((prep) => (
         <button className="row surface" key={prep.id} onClick={() => setOpen(prep)}>
+          <ItemCluster items={prep.ingredients} name={prep.name} />
           <div className="row-main">
             <div className="row-title">{prep.name}</div>
             <div className="muted">
@@ -87,6 +89,7 @@ export default function MealPrepScreen({ date, meal, onLogged }: Props) {
           <div className="label">{t('prep.ingredientsCooked', { grams: fmt(open.cookedWeight) })}</div>
           {open.ingredients.map((ingredient, i) => (
             <div className="row plain" key={i}>
+              <FoodPic productId={ingredient.productId} name={ingredient.name} />
               <div className="row-main">
                 <div className="row-title">{ingredient.name}</div>
               </div>

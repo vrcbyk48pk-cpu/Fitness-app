@@ -601,28 +601,85 @@ b {
   pointer-events: auto;
 }
 
-/* A square picture with rounded corners (product photo or placeholder) */
-.thumb {
-  width: 52px;
-  height: 52px;
+/* ---------- Food pictures ---------- */
+/* A product photo or food icon in a rounded square that follows the theme's shapes. */
+.food-pic {
+  --pic: 44px;
+  width: var(--pic);
+  height: var(--pic);
+  flex: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
   border-radius: var(--radius-s);
-  object-fit: cover;
-  background: var(--photo-bg);
-  flex-shrink: 0;
+  border: var(--tile-border);
+  box-shadow: var(--chip-shadow);
+  background: var(--fill);
 }
 
-.thumb.large {
-  width: 72px;
-  height: 72px;
+.food-pic.large {
+  --pic: 120px;
   border-radius: var(--radius-m);
 }
 
-.thumb.placeholder {
-  display: grid;
-  place-items: center;
-  background: var(--fill);
-  color: var(--text-2);
+.food-pic.mini {
+  --pic: 28px;
+  border-radius: calc(var(--radius-s) * 0.6);
+  box-shadow: none;
 }
+
+.food-pic.mini .icon {
+  width: 86%;
+  height: 86%;
+}
+
+.food-pic.has-photo {
+  background: var(--photo-bg);
+}
+
+.food-pic .photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.food-pic .icon {
+  width: 74%;
+  height: 74%;
+  object-fit: contain;
+  display: block;
+}
+
+/* Pixel arcade: keep the flat icons sharp-edged like the rest of the theme. */
+[data-theme='pixel'] .food-pic .icon {
+  image-rendering: auto;
+}
+
+/* Up to three small pictures in the space of one (saved meals, meal preps). */
+.food-cluster {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  flex: none;
+}
+
+.food-cluster.large {
+  width: 120px;
+  height: 120px;
+}
+
+.food-cluster .food-pic {
+  position: absolute;
+  border: 2px solid var(--surface-solid);
+}
+
+.food-cluster.n2 .food-pic:nth-child(1) { left: 0; top: 0; }
+.food-cluster.n2 .food-pic:nth-child(2) { right: 0; bottom: 0; }
+.food-cluster.n3 .food-pic:nth-child(1) { left: 0; top: 0; }
+.food-cluster.n3 .food-pic:nth-child(2) { right: 0; top: 4px; }
+.food-cluster.n3 .food-pic:nth-child(3) { left: 8px; bottom: 0; }
+.food-cluster.large .food-pic { --pic: 70px; }
 
 /* ---------- Tiles ---------- */
 .tiles {

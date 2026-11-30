@@ -1,3 +1,4 @@
+import { NEUTRAL_ICON, productIcon } from '../foodIcons'
 import { useState } from 'react'
 import { saveProduct } from '../db'
 import type { Measure, Product, ProductDraft } from '../types'
@@ -64,6 +65,9 @@ export default function ManualForm({ draft, note, photo, onScanLabel, onClose, o
       name: name.trim(),
       brand: draft.brand,
       imageUrl: draft.imageUrl,
+      imageLarge: draft.imageLarge,
+      // The category icon from Open Food Facts, or one that matches the name you typed.
+      icon: draft.icon && draft.icon !== NEUTRAL_ICON ? draft.icon : productIcon(undefined, name),
       kcal: values.kcal!,
       protein: values.protein!,
       carbs: values.carbs!,

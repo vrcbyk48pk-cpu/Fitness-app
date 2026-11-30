@@ -14,6 +14,7 @@ import Scanner from './Scanner'
 import SearchSheet from './SearchSheet'
 import Segmented from './Segmented'
 import SwipeRow from './SwipeRow'
+import { FoodPic } from './FoodPic'
 
 // What tapping "+" would log, e.g. "2 eggs · 110 g · 154 kcal".
 function lastAmountText(product: Product): string {
@@ -168,6 +169,7 @@ export default function ProductPicker({ onPick, onQuickAdd, extraLists = [] }: P
           {shown.map((p) => {
             const row = (
               <div className="row surface">
+                <FoodPic product={p} name={p.name} />
                 <button className="row-main" onClick={() => onPick(p)}>
                   <div className="row-title">
                     {p.favourite && (

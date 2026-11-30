@@ -1,3 +1,4 @@
+import { productIcon } from './foodIcons'
 import { db, saveProduct } from './db'
 import type { Product, ProductDraft } from './types'
 import { isLiquidOff, servingFromOff, typicalAmount } from './units'
@@ -48,6 +49,8 @@ function toDraft(barcode: string, p: any): ProductDraft {
     name: (p.product_name ?? '').trim() || undefined,
     brand: (p.brands ?? '').split(',')[0].trim() || undefined,
     imageUrl: p.image_front_small_url || p.image_front_url || undefined,
+    imageLarge: p.image_front_url || p.image_front_small_url || undefined,
+    icon: productIcon(p.categories_tags, p.product_name),
     kcal,
     protein: toNumber(n['proteins_100g']),
     carbs: toNumber(n['carbohydrates_100g']),
@@ -87,6 +90,8 @@ export async function saveDraft(draft: ProductDraft): Promise<LookupResult> {
     name: draft.name!,
     brand: draft.brand,
     imageUrl: draft.imageUrl,
+    imageLarge: draft.imageLarge,
+    icon: draft.icon,
     kcal: draft.kcal!,
     protein: draft.protein!,
     carbs: draft.carbs!,
