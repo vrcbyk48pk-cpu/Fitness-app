@@ -60,7 +60,8 @@ export function quickPicks(product: Pick<Product, 'unit' | 'kcal' | 'serving' | 
   if (mode === 'count' && serving) {
     if (serving.unit === 'serving') return [0.5, 1, 2]
     if (serving.unit === 'portion') return [0.5, 1, 1.5, 2]
-    return [1, 2, 3] // eggs, slices, pieces, fillets
+    // Eggs, slices, pieces, fillets. Half of a big one (a cucumber, a fillet) is common; three is not.
+    return serving.size >= 150 ? [0.5, 1, 2] : [1, 2, 3]
   }
   if (product.unit === 'ml') return [250, 330, 500] // a glass, a can, a bottle
   // Grams: around the typical amount for this food.

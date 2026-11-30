@@ -73,6 +73,7 @@ describe('quick picks', () => {
     expect(quickPicks(product({ serving: { unit: 'serving', size: 55 } }), 'count')).toEqual([0.5, 1, 2])
     expect(quickPicks(product({ serving: { unit: 'egg', size: 55 } }), 'count')).toEqual([1, 2, 3])
     expect(quickPicks(product({ portionGrams: 280 }), 'count')).toEqual([0.5, 1, 1.5, 2])
+    expect(quickPicks(product({ serving: { unit: 'piece', size: 350 } }), 'count')).toEqual([0.5, 1, 2]) // a cucumber
   })
 
   it('offer a glass, a can and a bottle for drinks', () => {
